@@ -1,0 +1,38 @@
+# Uploads the app to Devvit from GitHub's servers (local uploads time out on game.js).
+# Needs the repository secret DEVVIT_AUTH_TOKEN (contents of ~/.devvit/token).
+name: Reddit (Devvit)
+
+on:
+  push:
+    branches: [main, reddit-upload]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: devvit-upload
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-fund
+      - run: npm run check
+      - name: Upload to Devvit
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+        run: |
+          if [ -z "$DEVVIT_AUTH_TOKEN" ]; then echo "::error::Add the DEVVIT_AUTH_TOKEN secret first"; exit 1; fi
+          npx devvit upload --bump patch
