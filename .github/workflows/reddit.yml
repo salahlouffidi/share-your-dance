@@ -36,3 +36,5 @@ jobs:
         run: |
           if [ -z "$DEVVIT_AUTH_TOKEN" ]; then echo "::error::Add the DEVVIT_AUTH_TOKEN secret first"; exit 1; fi
           npx devvit upload --bump patch
+          # upload doesn't update the existing playtest install; this moves it to the new version
+          npx devvit install share_your_dance_dev
