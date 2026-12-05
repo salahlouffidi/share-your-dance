@@ -39,14 +39,6 @@
     "build": "vite build --config vite.config.ts",
     "dev": "vite build --config vite.config.ts --watch"
   },
-  "scheduler": {
-    "tasks": {
-      "daily-post": {
-        "endpoint": "/internal/scheduler/daily-post",
-        "cron": "7 0 * * *"
-      }
-    }
-  },
   "triggers": {
     "onAppInstall": "/internal/triggers/first-post",
     "onAppUpgrade": "/internal/triggers/first-post"
