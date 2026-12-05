@@ -61,24 +61,23 @@ const CHALLENGE_TITLES = [
   "Happy feet, happy planet",
   "Throw your hands up",
 ];
-const CHALLENGE_LENGTHS = [4, 6, 5, 8, 7];
+/** Every daily recipe is a full dance: exactly 8 moves. */
+export const CHALLENGE_STEPS = 8;
 
 /** UTC day number, so everyone on Reddit shares the same daily challenge. */
 export const dayNumber = (date: Date) => Math.floor(date.getTime() / 86400000);
 
 /**
- * Title and required part cycle every 7 days, the move count every 5, so the
- * exact recipe only repeats after 35 days.
+ * Title and required part cycle every 7 days. Every recipe is 8 moves.
  */
 export function challengeFor(date = new Date()): Challenge {
   const day = dayNumber(date);
   const i = ((day % 7) + 7) % 7;
-  const j = ((day % 5) + 5) % 5;
   return {
     date: date.toISOString().slice(0, 10),
     title: CHALLENGE_TITLES[i] ?? "Make it move",
     required: CHALLENGE_PARTS[i] ?? "armL",
-    steps: CHALLENGE_LENGTHS[j] ?? 6,
+    steps: CHALLENGE_STEPS,
   };
 }
 

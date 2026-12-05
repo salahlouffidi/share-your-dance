@@ -138,7 +138,6 @@ const SHOULDER_HALF_WIDTH = 0.24;
 export const MAX_STEPS = 8;
 export const STEP_MS = 420;
 export const HOLD_MS = 110;
-export const END_HOLD_MS = 600;
 
 export const partLabel = (part: Part): string => BONES[part].label;
 
@@ -245,8 +244,12 @@ export const poseAfter = (
   return pose;
 };
 
+/**
+ * One full performance: every move in order, then every move undone in
+ * reverse back to the rest pose. Ends at rest, so a loop restarts seamlessly.
+ */
 export const danceDuration = (steps: readonly Step[]): number =>
-  steps.length === 0 ? 0 : steps.length * (STEP_MS + HOLD_MS) + END_HOLD_MS;
+  steps.length * 2 * (STEP_MS + HOLD_MS);
 
 /** Overshoots a little, then settles: gives the clay a springy snap. */
 const easeOutBack = (t: number): number => {
@@ -257,36 +260,56 @@ const easeOutBack = (t: number): number => {
 
 export type DanceFrame = {
   pose: Pose;
-  /** Index of the step being performed, or -1 once the dance has ended. */
+  /** Index of the step being performed (forward or reverse), or -1 at the end. */
   active: number;
+  /** True while the moves are being undone, last move first. */
+  reverse: boolean;
   /** 0..1 dip of the whole body, peaking mid-step. */
   bounce: number;
   done: boolean;
 };
 
-/** The dancer's state `timeMs` after Play was pressed. */
+/**
+ * The dancer's state `timeMs` after Play was pressed. The first half plays
+ * moves 1..n; the second half plays them back n..1 to the rest pose, with the
+ * same timing, so the turn at the final move has no pause or jump.
+ */
 export const frameAt = (steps: readonly Step[], timeMs: number): DanceFrame => {
+  const n = steps.length;
   const slot = STEP_MS + HOLD_MS;
-  const index = Math.floor(timeMs / slot);
+  const slotIndex = Math.floor(Math.max(0, timeMs) / slot);
 
-  if (steps.length === 0 || index >= steps.length) {
+  if (n === 0 || slotIndex >= 2 * n) {
     return {
-      pose: poseAfter(steps),
+      pose: restPose(),
       active: -1,
+      reverse: false,
       bounce: 0,
-      done: timeMs >= danceDuration(steps),
+      done: true,
     };
   }
 
+  const reverse = slotIndex >= n;
+  const index = reverse ? 2 * n - 1 - slotIndex : slotIndex;
   const step = steps[index];
-  const pose = poseAfter(steps, index);
-  if (!step) return { pose, active: -1, bounce: 0, done: true };
+  const before = poseAfter(steps, index);
+  if (!step)
+    return { pose: before, active: -1, reverse, bounce: 0, done: true };
 
-  const t = Math.min(1, (timeMs - index * slot) / STEP_MS);
-  const from = pose[step.part];
-  pose[step.part] = from + (step.angle - from) * easeOutBack(t);
+  const t = Math.min(1, (timeMs - slotIndex * slot) / STEP_MS);
+  const after = step.angle;
+  const prior = before[step.part];
+  const [from, to] = reverse ? [after, prior] : [prior, after];
+  const pose = reverse ? poseAfter(steps, index + 1) : before;
+  pose[step.part] = from + (to - from) * easeOutBack(t);
 
-  return { pose, active: index, bounce: Math.sin(Math.PI * t), done: false };
+  return {
+    pose,
+    active: index,
+    reverse,
+    bounce: Math.sin(Math.PI * t),
+    done: false,
+  };
 };
 
 const isPart = (value: unknown): value is Part =>

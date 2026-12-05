@@ -9,6 +9,7 @@ import {
   partLabel,
   poseAfter,
   type Part,
+  type Pose,
   type Step,
 } from "../shared/dance";
 import {
@@ -477,6 +478,8 @@ const resize = new ResizeObserver(() => {
   view = stageView(width, height);
 });
 resize.observe(canvas);
+const SETTLE_MS = 320;
+let settle: { from: Pose; time: number; pose: Pose } | null = null;
 let previous = performance.now();
 function frame(now: number) {
   if (!ctx) return;
@@ -503,9 +506,30 @@ function frame(now: number) {
     }
     if (f.done) {
       if (el<HTMLInputElement>("loop").checked) {
-        playTime = 0;
+        // Carry the leftover time so the next round starts without a hitch.
+        playTime %= Math.max(1, danceDuration(dance.steps));
+        pose = frameAt(dance.steps, playTime).pose;
         lastBeat = -1;
-      } else stop();
+      } else {
+        // Ended at rest: glide back to the edited pose instead of snapping.
+        const from = pose;
+        stop();
+        pose = from;
+        settle = { from, time: 0, pose };
+      }
+    }
+  } else if (settle) {
+    if (pose !== settle.pose) settle = null;
+    else {
+      settle.time += dt;
+      const t = Math.min(1, settle.time / SETTLE_MS);
+      const k = t * t * (3 - 2 * t);
+      const target = poseAfter(dance.steps);
+      const next = { ...target };
+      for (const part of Object.keys(target) as Part[])
+        next[part] = settle.from[part] + (target[part] - settle.from[part]) * k;
+      pose = next;
+      settle = t < 1 ? { ...settle, pose: next } : null;
     }
   }
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
