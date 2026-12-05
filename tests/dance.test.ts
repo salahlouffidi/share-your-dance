@@ -39,16 +39,56 @@ test("dragging from a joint toward a target produces a bounded finite angle", ()
     assert.ok(Math.abs(angle) <= (35 * Math.PI) / 180);
   }
 });
-test("playback starts at rest, follows the ordered recipe, and finishes at its final pose", () => {
+const near = (a: Record<string, number>, b: Record<string, number>) =>
+  Object.keys(b).every((k) => Math.abs((a[k] ?? NaN) - (b[k] ?? NaN)) < 1e-9);
+test("playback plays the moves forward, then in reverse back to rest", () => {
   const steps = [
     { part: "armL" as const, angle: 0.8 },
     { part: "head" as const, angle: -0.3 },
   ];
+  const slot = 530;
   assert.ok(Math.abs(frameAt(steps, 0).pose.armL) < 1e-12);
-  assert.equal(frameAt(steps, 530).pose.armL, 0.8);
-  assert.equal(frameAt(steps, 530).active, 1);
-  assert.deepEqual(frameAt(steps, danceDuration(steps)).pose, poseAfter(steps));
+  assert.equal(frameAt(steps, slot).pose.armL, 0.8);
+  assert.equal(frameAt(steps, slot).active, 1);
+  // Turn at the final move: end of forward equals start of reverse.
+  assert.ok(near(frameAt(steps, 2 * slot - 1).pose, poseAfter(steps)));
+  assert.ok(near(frameAt(steps, 2 * slot).pose, poseAfter(steps)));
+  assert.equal(frameAt(steps, 2 * slot).active, 1);
+  assert.equal(frameAt(steps, 2 * slot).reverse, true);
+  // Halfway back: move 2 undone, move 1 still held.
+  assert.ok(near(frameAt(steps, 3 * slot).pose, poseAfter(steps, 1)));
+  assert.equal(frameAt(steps, 3 * slot).active, 0);
+  assert.equal(danceDuration(steps), 4 * slot);
+  assert.ok(near(frameAt(steps, danceDuration(steps)).pose, poseAfter([])));
   assert.equal(frameAt(steps, danceDuration(steps)).done, true);
+});
+test("playback never jumps between frames, including the turn and the loop", () => {
+  const steps = Array.from({ length: 8 }, (_, i) => ({
+    part: (
+      [
+        "armL",
+        "head",
+        "legR",
+        "foreR",
+        "torso",
+        "shinL",
+        "armR",
+        "legL",
+      ] as const
+    )[i]!,
+    angle: (i % 2 ? -1 : 1) * 0.6,
+  }));
+  const total = danceDuration(steps);
+  let prev = frameAt(steps, 0).pose;
+  for (let t = 4; t <= total + 4; t += 4) {
+    const pose = frameAt(steps, t % total).pose;
+    for (const part of Object.keys(pose) as (keyof typeof pose)[])
+      assert.ok(
+        Math.abs(pose[part] - prev[part]) < 0.15,
+        `jump at ${t}ms on ${part}`,
+      );
+    prev = pose;
+  }
 });
 test("untrusted dances reject unsupported characters, invalid tempo, excess moves and non-finite angles", () => {
   assert.equal(parseDance({ ...emptyDance(), character: "my-photo" }), null);
@@ -101,22 +141,19 @@ test("the daily challenge is stable within a UTC day and can be completed", () =
   );
   assert.equal(challengeComplete(emptyDance(), day), false);
 });
-test("daily challenges vary and only repeat after 35 days", () => {
+test("daily challenges vary over a week and always need 8 moves", () => {
   const start = new Date("2026-11-16T12:00:00Z").getTime();
   const at = (n: number) => challengeFor(new Date(start + n * 86400000));
   const recipes = new Set(
-    Array.from({ length: 35 }, (_, n) => {
+    Array.from({ length: 7 }, (_, n) => {
       const c = at(n);
-      return `${c.title}|${c.required}|${c.steps}`;
+      return `${c.title}|${c.required}`;
     }),
   );
-  assert.equal(recipes.size, 35);
+  assert.equal(recipes.size, 7);
   const first = at(0);
-  assert.deepEqual({ ...at(35), date: first.date }, first);
-  for (let n = 0; n < 35; n++) {
-    const c = at(n);
-    assert.ok(c.steps >= 4 && c.steps <= 8);
-  }
+  assert.deepEqual({ ...at(7), date: first.date }, first);
+  for (let n = 0; n < 35; n++) assert.equal(at(n).steps, 8);
 });
 test("streaks grow on consecutive days and reset after a gap", () => {
   let s = nextStreak(null, "2026-11-16");
