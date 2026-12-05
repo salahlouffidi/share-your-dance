@@ -43,5 +43,8 @@
         "cron": "7 0 * * *"
       }
     }
+  },
+  "dev": {
+    "subreddit": "share_your_dance_dev"
   }
 }
