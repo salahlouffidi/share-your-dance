@@ -155,6 +155,22 @@ app.post("/internal/create-post", async (c) => {
   });
 });
 /**
+ * Install/upgrade trigger: makes sure the subreddit has a playable post right
+ * away, without waiting for the moderator menu or the nightly scheduler.
+ * Posts once per subreddit (redis guard), so later uploads don't repeat it.
+ */
+app.post("/internal/triggers/first-post", async (c) => {
+  const first = await redis.set(`first-post:${context.subredditName}`, "1", {
+    nx: true,
+  });
+  if (first) {
+    await reddit.submitCustomPost({
+      title: "Share Your Dance · Your daily creative escape",
+    });
+  }
+  return c.json({ status: "success" });
+});
+/**
  * Runs daily (see devvit.json scheduler). Posts today's challenge once, so the
  * subreddit gets a fresh entry point every day without a moderator.
  */

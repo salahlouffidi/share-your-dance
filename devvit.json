@@ -1,6 +1,9 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "share-your-dance",
+  "dev": {
+    "subreddit": "share_your_dance_dev"
+  },
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -44,7 +47,8 @@
       }
     }
   },
-  "dev": {
-    "subreddit": "share_your_dance_dev"
+  "triggers": {
+    "onAppInstall": "/internal/triggers/first-post",
+    "onAppUpgrade": "/internal/triggers/first-post"
   }
 }
