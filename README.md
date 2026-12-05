@@ -4,6 +4,10 @@ A fresh implementation of **Share Your Dance**: a lightweight clay choreography 
 
 ![Dance Lab studio](docs/studio-desktop.png)
 
+**▶ Play it on Reddit:** [r/share_your_dance_dev](https://www.reddit.com/r/share_your_dance_dev) · app account [u/share-your-dance](https://www.reddit.com/user/share-your-dance/) · [Devvit app page](https://developers.reddit.com/apps/share-your-dance)
+
+Every push to `main` (or `reddit-upload`) is uploaded to Reddit by GitHub Actions (`.github/workflows/reddit.yml`, secret `DEVVIT_AUTH_TOKEN`) and the playtest subreddit is updated to the new version.
+
 ## Start locally (no Reddit account needed)
 
 Use **Node 24 LTS** (Node >=22.12 is supported). From PowerShell, Terminal, or Codex:
