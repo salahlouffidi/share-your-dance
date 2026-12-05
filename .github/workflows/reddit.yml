@@ -20,6 +20,7 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +36,8 @@ jobs:
           DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
         run: |
           if [ -z "$DEVVIT_AUTH_TOKEN" ]; then echo "::error::Add the DEVVIT_AUTH_TOKEN secret first"; exit 1; fi
-          npx devvit upload --bump patch
+          # an expired token makes the CLI wait for a browser login forever: fail fast instead
+          timeout 300 npx devvit upload --bump patch < /dev/null
           # upload doesn't update the existing playtest install; this moves it to the new version
           # a fresh version can take a moment to finish processing: retry
           for i in 1 2 3 4 5 6; do npx devvit install share_your_dance_dev && exit 0; sleep 20; done; exit 1
