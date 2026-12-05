@@ -156,7 +156,7 @@ app.post("/internal/create-post", async (c) => {
 });
 /**
  * Install/upgrade trigger: makes sure the subreddit has a playable post right
- * away, without waiting for the moderator menu or the nightly scheduler.
+ * away, without waiting for the moderator menu.
  * Posts once per subreddit (redis guard), so later uploads don't repeat it.
  */
 app.post("/internal/triggers/first-post", async (c) => {
@@ -169,22 +169,5 @@ app.post("/internal/triggers/first-post", async (c) => {
     });
   }
   return c.json({ status: "success" });
-});
-/**
- * Runs daily (see devvit.json scheduler). Posts today's challenge once, so the
- * subreddit gets a fresh entry point every day without a moderator.
- */
-app.post("/internal/scheduler/daily-post", async (c) => {
-  const challenge = challengeFor();
-  const first = await redis.set(`daily-post:${challenge.date}`, "1", {
-    nx: true,
-    expiration: new Date(Date.now() + 3 * DAY_SECONDS * 1000),
-  });
-  if (first) {
-    await reddit.submitCustomPost({
-      title: `Daily dance · ${challenge.date} · ${challenge.title} (${challenge.steps} moves)`,
-    });
-  }
-  return c.json({});
 });
 serve({ fetch: app.fetch, createServer, port: getServerPort() });

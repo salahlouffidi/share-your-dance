@@ -30,7 +30,7 @@ The project uses TypeScript, Vite and the browser's Canvas 2D API. All character
 - Undo, redo, clear, selectable timeline steps, example groove.
 - Springy playback, tempo, loop and optional locally synthesized beat.
 - A daily creative challenge shared by UTC date. Title and required body part change daily (a 7-day cycle); every recipe is exactly 8 moves.
-- Daily streaks: save or share a dance that completes the challenge. Reddit mode also counts how many dancers finished today, and a scheduled task posts each day's challenge to the subreddit.
+- Daily streaks: save or share a dance that completes the challenge. Reddit mode also counts how many dancers finished today.
 - Tap a numbered move to edit it in place.
 - Local save/load and validated dance-code copy/import.
 - Responsive layouts, reduced idle motion, and accessible labels.
