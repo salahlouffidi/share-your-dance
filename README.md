@@ -1,6 +1,6 @@
 # Share Your Dance · Dance Lab
 
-A fresh implementation of **Share Your Dance**: a lightweight clay choreography studio for Reddit's daily-games hackathon. Drag a body part, record numbered moves, and play your dance. Built-in characters only — no personal-image upload or Reddit-avatar import.
+**Share Your Dance** is a lightweight clay choreography studio for Reddit's daily-games hackathon. Drag a body part, record numbered moves, and play your dance. Built-in characters only — no personal-image upload or Reddit-avatar import.
 
 ![Dance Lab studio](docs/studio-desktop.png)
 
@@ -10,7 +10,7 @@ Every push to `main` (or `reddit-upload`) is uploaded to Reddit by GitHub Action
 
 ## Start locally (no Reddit account needed)
 
-Use **Node 24 LTS** (Node >=22.12 is supported). From PowerShell, Terminal, or Codex:
+Use **Node 24 LTS** (Node >=22.12 is supported). From any terminal:
 
 ```sh
 npm ci
@@ -87,9 +87,9 @@ The smoke test starts/stops its own Vite server on port 5174, checks the desktop
 - **Missing dependencies:** run `npm ci` inside this directory, not its parent.
 - **Unsupported Node version:** install Node 24 LTS, reopen the terminal, then reinstall dependencies.
 - **Port 5173 in use:** stop the other server, or run `npm run dev -- --port 5175`.
-- **Devvit authorization or app-name error:** complete `npm run login:reddit`; confirm the correct Reddit account and app ownership. Never paste tokens/passwords into chat or commit `.env` files.
+- **Devvit authorization or app-name error:** complete `npm run login:reddit`; confirm the correct Reddit account and app ownership. Never share tokens or commit `.env` files.
 - **Reddit fails but local works:** collect the actual CLI error. The local preview has no dependency on Reddit permissions.
 
-## Source and license
+## License
 
-The choreography model in `src/shared/dance.ts` is adapted from [salahlouffidi/share-your-dance](https://github.com/salahlouffidi/share-your-dance). The interface, Canvas renderer, local runtime, storage flows and integration in this project are new. The original project's BSD-3-Clause license and attribution are retained in `LICENSE`.
+BSD-3-Clause, see `LICENSE`. © 2026 Salah Eddine Louffidi (LOUFFI). The project started from Reddit's Devvit template (© 2025 Reddit Inc., BSD-3-Clause); its notice is kept in `LICENSE`.
